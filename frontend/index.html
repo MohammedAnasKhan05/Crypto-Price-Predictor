@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crypto Price Predictor</title>
+    <style>
+        body { font-family: Arial; background: #f4f6f8; padding: 20px; text-align: center; }
+        h1 { color: #333; }
+        #features { display: grid; grid-template-columns: repeat(2, 200px); gap: 10px 20px; justify-content: center; margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input { width: 100%; padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; font-size: 16px; background: #1e90ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0d74d1; }
+        #result { margin-top: 20px; font-size: 20px; color: #1e90ff; font-weight: bold; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #1e90ff; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; display: inline-block; margin-left: 10px; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <h1>Crypto Price Predictor</h1>
+
+    <h3>Enter Features:</h3>
+    <div id="features"></div>
+
+    <button onclick="predict()">Predict</button>
+    <span id="loading"></span>
+
+    <h2 id="result"></h2>
+
+    <script>
+        const featureNames = ["open","high","low","close","volume","market_cap","sma_7","sma_30","rsi","macd"];
+        const featuresDiv = document.getElementById("features");
+
+        featureNames.forEach(f => {
+            const container = document.createElement("div");
+            const label = document.createElement("label");
+            label.innerText = f;
+            const input = document.createElement("input");
+            input.id = f;
+            input.type = "number";
+            input.value = 0;
+            container.appendChild(label);
+            container.appendChild(input);
+            featuresDiv.appendChild(container);
+        });
+
+        async function predict() {
+            const loading = document.getElementById("loading");
+            loading.innerHTML = '<span class="loader"></span>';
+
+            const features = {};
+            featureNames.forEach(f => { features[f] = parseFloat(document.getElementById(f).value); });
+
+            try {
+                const res = await fetch("http://127.0.0.1:5000/predict", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({features})
+                });
+
+                const data = await res.json();
+                document.getElementById("result").innerText = data.prediction !== undefined
+                    ? "Prediction: " + data.prediction
+                    : "Error: " + data.error;
+            } catch (err) {
+                document.getElementById("result").innerText = "Error connecting to backend.";
+            } finally {
+                loading.innerHTML = "";
+            }
+        }
+    </script>
+</body>
+</html>
