@@ -1,0 +1,5 @@
+# Ignore a specific file
+requirement.txt
+
+# Ignore Python virtual environment
+venv/
